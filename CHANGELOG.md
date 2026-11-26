@@ -243,6 +243,16 @@ its first release.
   held `cryptography` below 49 (msal caps it).
 
 ### Fixed
+- **Live Tap works again on Vector >= 0.55** (#134). Vector 0.55 replaced its
+  GraphQL API with gRPC, so the graphql-ws tap subscription got
+  `application/grpc` back from every current Vector ("server rejected WebSocket
+  connection: HTTP 200"). Live Tap now runs the bundled `vector tap` CLI, which
+  speaks the API of the Vector version it ships with, and re-shapes its output
+  into the same event dicts, so the SSE endpoint and the UI are unchanged.
+  Keep the backend's bundled Vector (`VECTOR_VERSION` build arg) in step with
+  the fleet. Sessions are capped at 120s, give up after 10s with no response,
+  and the subprocess is always reaped on client disconnect. Instance topology
+  and per-component metrics still use GraphQL and remain broken on >= 0.55.
 - External alerts (webhook/Slack/email) could be silently dropped when a
   dashboard poll observed a condition transition before the background worker;
   the dashboard read path now enqueues deliveries too.
